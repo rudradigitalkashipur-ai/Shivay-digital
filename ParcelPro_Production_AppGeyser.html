@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16a34a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ParcelPro Delivery Manager</title>
+<style>
+:root{
+  --green:#16a34a;--green2:#15803d;--light:#f0fdf4;--dark:#17201a;
+  --muted:#6b7280;--border:#e5e7eb;--card:#fff;--bg:#f5f7f6;
+  --red:#dc2626;--orange:#ea580c;--blue:#2563eb;--purple:#7c3aed;
+  --shadow:0 5px 20px rgba(0,0,0,.07);--radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--dark);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{padding-bottom:78px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:900px;margin:auto}
+header{
+  position:sticky;top:0;z-index:30;background:linear-gradient(135deg,var(--green2),var(--green));
+  color:#fff;padding:14px 16px;box-shadow:0 3px 12px rgba(0,0,0,.12)
+}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-size:20px;font-weight:800}.sub{font-size:12px;opacity:.85}
+.iconbtn{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:12px;padding:9px 11px}
+main{padding:15px}
+.view{display:none}.view.active{display:block}
+.page-title{font-size:24px;font-weight:800;margin:5px 0 4px}.page-sub{color:var(--muted);font-size:13px;margin-bottom:15px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}
+.stat{min-height:105px}.stat .label{font-size:12px;color:var(--muted)}.stat .value{font-size:26px;font-weight:800;margin-top:5px}
+.green{color:var(--green2)}.red{color:var(--red)}.blue{color:var(--blue)}.orange{color:var(--orange)}.purple{color:var(--purple)}
+.section-title{font-weight:800;margin:19px 0 10px;font-size:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.wrap{flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;min-height:42px}
+.btn.primary{background:var(--green);color:#fff}.btn.secondary{background:#eef2f7;color:#1f2937}
+.btn.danger{background:#fee2e2;color:#991b1b}.btn.blue{background:#dbeafe;color:#1d4ed8}
+.btn.whatsapp{background:#25d366;color:#fff}.btn.small{padding:8px 10px;min-height:36px;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{width:100%;border:1px solid #d9dee5;border-radius:12px;background:#fff;padding:11px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.1)}
+label{font-size:12px;color:#4b5563;font-weight:700;display:block;margin:9px 0 5px}
+textarea{min-height:85px;resize:vertical}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}
+.full{grid-column:1/-1}
+.search{margin-bottom:10px}
+.list{display:grid;gap:9px}.item{background:#fff;border:1px solid var(--border);border-radius:15px;padding:12px}
+.item h3{margin:0 0 3px;font-size:16px}.meta{font-size:12px;color:var(--muted);line-height:1.55}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:800;background:#eef2f7}
+.badge.green{background:#dcfce7;color:#166534}.badge.orange{background:#ffedd5;color:#9a3412}.badge.red{background:#fee2e2;color:#991b1b}.badge.blue{background:#dbeafe;color:#1d4ed8}
+.progress{height:9px;background:#e5e7eb;border-radius:999px;overflow:hidden}.progress>span{display:block;height:100%;background:var(--green);width:0}
+.empty{text-align:center;padding:30px 15px;color:var(--muted)}
+.tablewrap{overflow:auto;border:1px solid var(--border);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:680px;background:#fff}
+th,td{padding:9px;border-bottom:1px solid var(--border);font-size:12px;text-align:left}th{background:#f8fafc;position:sticky;top:0}
+.bottomnav{position:fixed;z-index:40;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:center}
+.navinner{width:min(900px,100%);display:grid;grid-template-columns:repeat(5,1fr)}
+.navbtn{border:0;background:#fff;color:#64748b;padding:8px 2px 9px;font-size:10px;font-weight:700}.navbtn span{display:block;font-size:20px;line-height:24px}.navbtn.active{color:var(--green2)}
+.modal{display:none;position:fixed;z-index:80;inset:0;background:rgba(0,0,0,.52);align-items:flex-end;justify-content:center}
+.modal.open{display:flex}.modalbox{background:#fff;width:min(900px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:17px}
+.modalhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.close{border:0;background:#f1f5f9;border-radius:10px;padding:8px 11px}
+.toast{position:fixed;z-index:100;bottom:88px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 15px;border-radius:12px;display:none;max-width:90%;font-size:13px}
+.toast.show{display:block}
+hr{border:0;border-top:1px solid var(--border);margin:15px 0}
+.kpirow{display:flex;gap:8px;overflow:auto;padding-bottom:2px}.kpi{min-width:125px}
+.smalltext{font-size:11px;color:var(--muted)}
+.notice{background:#fffbeb;border:1px solid #fde68a;border-radius:13px;padding:11px;font-size:12px;color:#92400e}
+@media(max-width:560px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.page-title{font-size:21px}}
+</style>
+</head>
+<body>
+<style id="production-css">
+#prodLogin{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#ecfdf5,#f8fafc);display:flex;align-items:center;justify-content:center;padding:18px}
+#prodLogin .box{width:min(420px,100%);background:#fff;border-radius:24px;padding:24px;box-shadow:0 18px 55px #0002}
+#prodLogin h1{margin:5px 0;font-size:27px} #prodLogin .logo{font-size:42px}
+.prod-hidden{display:none!important}.role-chip{font-size:11px;opacity:.9;margin-left:6px}
+.admin-panel{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:15px;margin-top:12px}
+.admin-panel h3{margin:0 0 10px}
+.prod-table{width:100%;border-collapse:collapse}.prod-table td,.prod-table th{padding:8px;border-bottom:1px solid #e5e7eb;font-size:12px;text-align:left}
+</style>
+
+<div id="prodLogin">
+ <div class="box">
+  <div class="logo">📦</div>
+  <h1>ParcelPro Pro</h1>
+  <div style="color:#667085;font-size:13px;margin-bottom:14px">Rider & Business Management</div>
+  <label>Username</label><input id="prodUser" autocomplete="username" placeholder="Username">
+  <label>Password</label><input id="prodPass" type="password" autocomplete="current-password" placeholder="Password">
+  <button class="btn primary" style="width:100%;margin-top:13px" onclick="prodLogin()">Login</button>
+  <div style="margin-top:12px;background:#f8fafc;padding:11px;border-radius:12px;font-size:11px;color:#667085">
+    Default admin: <b>admin</b> / <b>admin123</b>. Change it after setup.
+  </div>
+ </div>
+</div>
+
+<div class="app">
+<header>
+  <div class="headrow">
+    <div><div class="brand">📦 ParcelPro</div><div class="sub">Delivery Management</div></div>
+    <button class="iconbtn" onclick="openView('settings')">⚙️</button>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section id="home" class="view active">
+  <div class="page-title">Daily Summary</div>
+  <div class="page-sub" id="todayText"></div>
+  <div class="grid g2">
+    <div class="card stat"><div class="label">Total Parcels</div><div class="value" id="sTotal">0</div></div>
+    <div class="card stat"><div class="label">Delivered</div><div class="value green" id="sDelivered">0</div></div>
+    <div class="card stat"><div class="label">Pickup</div><div class="value blue" id="sPickup">0</div></div>
+    <div class="card stat"><div class="label">Delivery %</div><div class="value orange" id="sPercent">0%</div></div>
+    <div class="card stat"><div class="label">Earnings</div><div class="value green" id="sEarnings">₹0</div></div>
+    <div class="card stat"><div class="label">Expenses</div><div class="value red" id="sExpenses">₹0</div></div>
+  </div>
+  <div class="section-title">Current Shift</div>
+  <div class="card">
+    <div class="row"><div><b id="shiftStatus">Not started</b><div class="smalltext" id="shiftTimes">Start your shift to begin.</div></div><button class="btn primary" id="shiftBtn" onclick="toggleShift()">Start Shift</button></div>
+  </div>
+  <div class="section-title">Quick Actions</div>
+  <div class="grid g2">
+    <button class="btn primary" onclick="openView('parcels')">📦 Parcel Entry</button>
+    <button class="btn secondary" onclick="openView('customers')">👤 Find Customer</button>
+    <button class="btn secondary" onclick="openView('expenses')">⛽ Add Expense</button>
+    <button class="btn blue" onclick="openView('map')">🗺️ Map & Navigation</button>
+  </div>
+</section>
+
+<!-- PARCELS -->
+<section id="parcels" class="view">
+  <div class="page-title">Daily Parcel Operations</div>
+  <div class="page-sub">Track assigned, delivered and pickup parcels.</div>
+  <div class="card">
+    <div class="formgrid">
+      <div><label>Date</label><input type="date" id="pDate"></div>
+      <div><label>Rider</label><select id="pRider"></select></div>
+      <div><label>Total Assigned Parcels</label><input type="number" id="pTotal" min="0" value="0"></div>
+      <div><label>Delivered Parcels</label><input type="number" id="pDelivered" min="0" value="0"></div>
+      <div><label>Pickup Parcels</label><input type="number" id="pPickup" min="0" value="0"></div>
+      <div><label>Daily Earnings (₹)</label><input type="number" id="pEarnings" min="0" value="0"></div>
+    </div>
+    <div style="margin-top:12px"><div class="smalltext">Delivery Percentage</div><div class="progress"><span id="pProgress"></span></div><div class="smalltext" id="pPercent">0%</div></div>
+    <div class="actions" style="margin-top:14px"><button class="btn primary" onclick="saveDailyLog()">💾 Save Daily Record</button><button class="btn secondary" onclick="clearParcelForm()">Reset</button></div>
+  </div>
+  <div class="section-title">Saved Daily Records</div>
+  <div id="dailyList" class="list"></div>
+</section>
+
+<!-- CUSTOMERS -->
+<section id="customers" class="view">
+  <div class="page-title">Customers</div>
+  <div class="page-sub">Search customers, open locations and navigate.</div>
+  <div class="actions" style="margin-bottom:10px"><button class="btn primary" onclick="openCustomerForm()">＋ Add Customer</button><button class="btn secondary" onclick="openView('map')">🗺️ Map</button></div>
+  <input class="search" id="customerSearch" placeholder="Search name, phone, area or address…" oninput="renderCustomers()">
+  <div id="customerList" class="list"></div>
+</section>
+
+<!-- MAP -->
+<section id="map" class="view">
+  <div class="page-title">Map & Navigation</div>
+  <div class="page-sub">Use saved GPS locations and Google Maps navigation.</div>
+  <div class="card">
+    <div class="formgrid">
+      <div><label>Filter Area</label><select id="mapArea" onchange="renderMapCustomers()"></select></div>
+      <div><label>Radius from Hub (km)</label><select id="mapRadius" onchange="renderMapCustomers()"><option value="0">All</option><option value="1">1 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="custom">Custom</option></select></div>
+      <div id="customRadiusWrap" class="full" style="display:none"><label>Custom Radius (km)</label><input type="number" id="customRadius" min="0.1" step="0.1" value="5" oninput="renderMapCustomers()"></div>
+    </div>
+  </div>
+  <div class="section-title">Hub</div>
+  <div id="hubCard"></div>
+  <div class="section-title">Customers in Area</div>
+  <div id="mapCustomerList" class="list"></div>
+  <div class="notice" style="margin-top:12px">Tip: For a live map screen, save each customer's latitude/longitude. The Navigate button opens Google Maps directly.</div>
+</section>
+
+<!-- EXPENSES -->
+<section id="expenses" class="view">
+  <div class="page-title">Expenses</div>
+  <div class="page-sub">Fuel and other daily operating costs.</div>
+  <div class="card">
+    <div class="formgrid">
+      <div><label>Date</label><input type="date" id="eDate"></div>
+      <div><label>Rider</label><select id="eRider"></select></div>
+      <div><label>Type</label><select id="eType"><option>Fuel</option><option>Maintenance</option><option>Food/Allowance</option><option>Other</option></select></div>
+      <div><label>Amount (₹)</label><input type="number" id="eAmount" min="0" value="0"></div>
+      <div class="full"><label>Description</label><input id="eDesc" placeholder="e.g. Petrol for delivery route"></div>
+    </div>
+    <button class="btn primary" style="margin-top:12px" onclick="saveExpense()">💾 Save Expense</button>
+  </div>
+  <div class="section-title">Expense Records</div>
+  <div id="expenseList" class="list"></div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="view">
+  <div class="page-title">Business Dashboard</div>
+  <div class="page-sub">Daily and monthly operational performance.</div>
+  <div class="card">
+    <div class="formgrid">
+      <div><label>Month</label><input type="month" id="dashMonth" onchange="renderDashboard()"></div>
+      <div><label>Rider</label><select id="dashRider" onchange="renderDashboard()"></select></div>
+      <div><label>Area</label><select id="dashArea" onchange="renderDashboard()"></select></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card stat"><div class="label">Total Parcels</div><div class="value" id="dTotal">0</div></div>
+    <div class="card stat"><div class="label">Delivered</div><div class="value green" id="dDelivered">0</div></div>
+    <div class="card stat"><div class="label">Pickup</div><div class="value blue" id="dPickup">0</div></div>
+    <div class="card stat"><div class="label">Delivery %</div><div class="value orange" id="dPercent">0%</div></div>
+    <div class="card stat"><div class="label">Earnings</div><div class="value green" id="dEarnings">₹0</div></div>
+    <div class="card stat"><div class="label">Total Expenses</div><div class="value red" id="dExpenses">₹0</div></div>
+    <div class="card stat"><div class="label">Net Profit</div><div class="value purple" id="dProfit">₹0</div></div>
+    <div class="card stat"><div class="label">Average Delivery %</div><div class="value" id="dAvg">0%</div></div>
+  </div>
+  <div class="section-title">Monthly Records</div>
+  <div class="tablewrap"><table><thead><tr><th>Date</th><th>Rider</th><th>Total</th><th>Delivered</th><th>Pickup</th><th>Delivery %</th><th>Earnings</th><th>Expenses</th><th>Profit</th></tr></thead><tbody id="dashTable"></tbody></table></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="view">
+  <div class="page-title">Settings & Admin</div>
+  <div class="page-sub">Manage riders, areas, hub, Google Sheets endpoint and data.</div>
+  <div class="section-title">Rider Management</div>
+  <div class="card">
+    <div class="formgrid">
+      <div><label>Rider Name</label><input id="rName" placeholder="Rider name"></div>
+      <div><label>Phone</label><input id="rPhone" placeholder="10 digit phone"></div>
+      <div class="full"><label>Assigned Area</label><select id="rArea"></select></div>
+    </div>
+    <button class="btn primary" style="margin-top:12px" onclick="addRider()">＋ Add Rider</button>
+  </div>
+  <div id="riderList" class="list" style="margin-top:10px"></div>
+
+  <div class="section-title">Area Management</div>
+  <div class="card">
+    <div class="formgrid">
+      <div><label>Area Name</label><input id="aName" placeholder="Area A"></div>
+      <div><label>Coverage Radius (km)</label><input id="aRadius" type="number" min="0" step="0.1" value="5"></div>
+    </div>
+    <button class="btn primary" style="margin-top:12px" onclick="addArea()">＋ Add Area</button>
+  </div>
+  <div id="areaList" class="list" style="margin-top:10px"></div>
+
+  <div class="section-title">Hub Settings</div>
+  <div class="card">
+    <div class="formgrid">
+      <div><label>Hub Name</label><input id="hubName"></div>
+      <div><label>Hub Address</label><input id="hubAddress"></div>
+      <div><label>Latitude</label><input id="hubLat" type="number" step="any"></div>
+      <div><label>Longitude</label><input id="hubLng" type="number" step="any"></div>
+    </div>
+    <div class="actions" style="margin-top:12px"><button class="btn primary" onclick="saveHub()">Save Hub</button><button class="btn secondary" onclick="detectHub()">📍 Detect Current Location</button></div>
+  </div>
+
+  <div class="section-title">Google Sheets Integration</div>
+  <div class="card">
+    <label>Google Apps Script Web App URL (optional)</label>
+    <input id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec">
+    <p class="smalltext">Paste your deployed Apps Script Web App URL here. The app will POST daily records and expenses when you press Sync.</p>
+    <div class="actions"><button class="btn primary" onclick="saveSheetUrl()">Save URL</button><button class="btn blue" onclick="syncSheets()">☁️ Sync Data</button><button class="btn secondary" onclick="exportCSV()">⬇️ Export CSV</button></div>
+  </div>
+
+  <div class="section-title">Data Management</div>
+  <div class="card">
+    <div class="actions">
+      <button class="btn secondary" onclick="loadDemo()">Load Demo Data</button>
+      <button class="btn danger" onclick="clearAll()">⚠️ Clear All Data</button>
+    </div>
+    <p class="smalltext">All app data is stored locally on this device using browser localStorage. Clearing app/site data can remove it.</p>
+  </div>
+</section>
+</main>
+
+<div class="bottomnav">
+  <div class="navinner">
+    <button class="navbtn active" data-view="home" onclick="openView('home')"><span>🏠</span>Home</button>
+    <button class="navbtn" data-view="parcels" onclick="openView('parcels')"><span>📦</span>Parcels</button>
+    <button class="navbtn" data-view="customers" onclick="openView('customers')"><span>👤</span>Customers</button>
+    <button class="navbtn" data-view="map" onclick="openView('map')"><span>🗺️</span>Map</button>
+    <button class="navbtn" data-view="dashboard" onclick="openView('dashboard')"><span>📊</span>Dashboard</button>
+  </div>
+</div>
+
+<div id="customerModal" class="modal">
+ <div class="modalbox">
+  <div class="modalhead"><b id="customerModalTitle">Add Customer</b><button class="close" onclick="closeModal('customerModal')">✕</button></div>
+  <div class="formgrid">
+   <div><label>Customer Name *</label><input id="cName"></div>
+   <div><label>Phone / WhatsApp</label><input id="cPhone" inputmode="tel"></div>
+   <div><label>Area</label><select id="cArea"></select></div>
+   <div><label>Status</label><select id="cStatus"><option>Active</option><option>Pending</option><option>Delivered</option><option>Inactive</option></select></div>
+   <div class="full"><label>Parcel Address</label><input id="cParcel"></div>
+   <div class="full"><label>Home Address</label><input id="cHome"></div>
+   <div><label>Latitude</label><input id="cLat" type="number" step="any"></div>
+   <div><label>Longitude</label><input id="cLng" type="number" step="any"></div>
+   <div class="full"><label>Google Maps Link</label><input id="cMap" placeholder="Auto-generated from coordinates if left blank"></div>
+   <div class="full"><label>Notes</label><textarea id="cNotes"></textarea></div>
+  </div>
+  <div class="actions" style="margin-top:12px">
+   <button class="btn secondary" onclick="detectCustomerLocation()">📍 I've Arrived / Detect Location</button>
+   <button class="btn primary" onclick="saveCustomer()">Save Customer</button>
+  </div>
+ </div>
+</div>
+
+<div id="detailModal" class="modal">
+ <div class="modalbox">
+  <div class="modalhead"><b id="detailTitle">Customer</b><button class="close" onclick="closeModal('detailModal')">✕</button></div>
+  <div id="detailBody"></div>
+ </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY='parcelpro_v1';
+let db=loadDB(), editingCustomerId=null;
+
+function today(){return new Date().toISOString().slice(0,10)}
+function monthNow(){return today().slice(0,7)}
+function uid(p='id'){return p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function loadDB(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY)||'null');
+  return x||{riders:[],customers:[],areas:[],logs:[],expenses:[],shift:null,hub:{name:'Main Hub',address:'',lat:'',lng:''},sheetUrl:''};
+ }catch(e){return {riders:[],customers:[],areas:[],logs:[],expenses:[],shift:null,hub:{name:'Main Hub',address:'',lat:'',lng:''},sheetUrl:''}}
+}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db)); refreshAll()}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+function openView(id){
+ document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id)?.classList.add('active');
+ document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.view===id));
+ if(id==='settings') renderSettings();
+ if(id==='dashboard') renderDashboard();
+ if(id==='map') renderMapCustomers();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function openCustomerForm(id=null){
+ editingCustomerId=id;
+ document.getElementById('customerModalTitle').textContent=id?'Edit Customer':'Add Customer';
+ const c=db.customers.find(x=>x.id===id);
+ document.getElementById('cName').value=c?.name||'';
+ document.getElementById('cPhone').value=c?.phone||'';
+ document.getElementById('cArea').value=c?.areaId||'';
+ document.getElementById('cStatus').value=c?.status||'Active';
+ document.getElementById('cParcel').value=c?.parcelAddress||'';
+ document.getElementById('cHome').value=c?.homeAddress||'';
+ document.getElementById('cLat').value=c?.lat||'';
+ document.getElementById('cLng').value=c?.lng||'';
+ document.getElementById('cMap').value=c?.mapLink||'';
+ document.getElementById('cNotes').value=c?.notes||'';
+ document.getElementById('customerModal').classList.add('open');
+}
+function populateSelect(id,items,placeholder='All'){
+ const el=document.getElementById(id);if(!el)return;
+ const old=el.value;
+ el.innerHTML=(placeholder!==null?`<option value="">${esc(placeholder)}</option>`:'')+items.map(x=>`<option value="${esc(x.value)}">${esc(x.label)}</option>`).join('');
+ if(items.some(x=>String(x.value)===String(old)))el.value=old;
+}
+function refreshSelects(){
+ const riders=db.riders.map(r=>({value:r.id,label:r.name}));
+ const areas=db.areas.map(a=>({value:a.id,label:a.name}));
+ ['pRider','eRider','dashRider'].forEach(id=>populateSelect(id,riders,id==='dashRider'?'All Riders':null));
+ populateSelect('cArea',areas,'Select Area');
+ populateSelect('rArea',areas,'Select Area');
+ populateSelect('mapArea',areas,'All Areas');
+ populateSelect('dashArea',areas,'All Areas');
+}
+function refreshAll(){
+ refreshSelects();renderHome();renderCustomers();renderDaily();renderExpenses();renderSettings();renderMapCustomers();renderDashboard();
+}
+function renderHome(){
+ document.getElementById('todayText').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const logs=db.logs.filter(x=>x.date===today());
+ const total=logs.reduce((s,x)=>s+Number(x.total||0),0), del=logs.reduce((s,x)=>s+Number(x.delivered||0),0), pick=logs.reduce((s,x)=>s+Number(x.pickup||0),0);
+ const earn=logs.reduce((s,x)=>s+Number(x.earnings||0),0);
+ const ex=db.expenses.filter(x=>x.date===today()).reduce((s,x)=>s+Number(x.amount||0),0);
+ const pct=total?del/total*100:0;
+ [['sTotal',total],['sDelivered',del],['sPickup',pick],['sPercent',pct.toFixed(1)+'%'],['sEarnings',money(earn)],['sExpenses',money(ex)]].forEach(([i,v])=>document.getElementById(i).textContent=v);
+ const sh=db.shift;
+ document.getElementById('shiftStatus').textContent=sh?.active?'Shift running':'Not started';
+ document.getElementById('shiftTimes').textContent=sh?.active?`Started ${new Date(sh.start).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`:'Start your shift to begin.';
+ document.getElementById('shiftBtn').textContent=sh?.active?'End Shift':'Start Shift';
+}
+function toggleShift(){
+ if(db.shift?.active){
+  db.shift.end=new Date().toISOString();db.shift.active=false;toast('Shift ended');
+ }else{
+  db.shift={active:true,start:new Date().toISOString(),end:null};toast('Shift started');
+ }
+ saveDB();
+}
+function updateParcelPercent(){
+ const t=Number(document.getElementById('pTotal').value||0),d=Number(document.getElementById('pDelivered').value||0);
+ const p=t?Math.min(100,d/t*100):0;document.getElementById('pProgress').style.width=p+'%';document.getElementById('pPercent').textContent=p.toFixed(1)+'%';
+}
+['pTotal','pDelivered'].forEach(id=>document.getElementById(id).addEventListener('input',updateParcelPercent));
+function clearParcelForm(){['pTotal','pDelivered','pPickup','pEarnings'].forEach(id=>document.getElementById(id).value=0);document.getElementById('pDate').value=today();updateParcelPercent()}
+function saveDailyLog(){
+ const date=document.getElementById('pDate').value||today(), riderId=document.getElementById('pRider').value;
+ if(!riderId){toast('Please add/select a rider');return}
+ const total=Number(document.getElementById('pTotal').value||0),del=Number(document.getElementById('pDelivered').value||0);
+ if(del>total){toast('Delivered cannot exceed total parcels');return}
+ const old=db.logs.find(x=>x.date===date&&x.riderId===riderId);
+ const rec={id:old?.id||uid('log'),date,riderId,total,delivered:del,pickup:Number(document.getElementById('pPickup').value||0),earnings:Number(document.getElementById('pEarnings').value||0),shiftStart:old?.shiftStart||'',shiftEnd:old?.shiftEnd||''};
+ if(old)Object.assign(old,rec);else db.logs.push(rec);
+ saveDB();toast('Daily record saved');clearParcelForm();
+}
+function renderDaily(){
+ const el=document.getElementById('dailyList');const arr=[...db.logs].sort((a,b)=>b.date.localeCompare(a.date));
+ if(!arr.length){el.innerHTML='<div class="card empty">No daily records yet.</div>';return}
+ el.innerHTML=arr.map(x=>{
+  const r=db.riders.find(z=>z.id===x.riderId)?.name||'Unknown Rider',p=x.total?x.delivered/x.total*100:0;
+  const ex=db.expenses.filter(e=>e.date===x.date&&e.riderId===x.riderId).reduce((s,e)=>s+Number(e.amount||0),0);
+  return `<div class="item"><div class="row"><div><h3>${esc(r)}</h3><div class="meta">${esc(x.date)} · Total ${x.total} · Delivered ${x.delivered} · Pickup ${x.pickup}</div></div><span class="badge green">${p.toFixed(1)}%</span></div><div class="row" style="margin-top:8px"><span>${money(x.earnings)} earnings</span><span class="red">${money(ex)} expense</span><span class="purple">${money(x.earnings-ex)} profit</span></div><div class="actions" style="margin-top:9px"><button class="btn small secondary" onclick="editDaily('${x.id}')">Edit</button><button class="btn small danger" onclick="deleteDaily('${x.id}')">Delete</button></div></div>`
+ }).join('');
+}
+function editDaily(id){
+ const x=db.logs.find(z=>z.id===id);if(!x)return;openView('parcels');
+ document.getElementById('pDate').value=x.date;document.getElementById('pRider').value=x.riderId;document.getElementById('pTotal').value=x.total;document.getElementById('pDelivered').value=x.delivered;document.getElementById('pPickup').value=x.pickup;document.getElementById('pEarnings').value=x.earnings;updateParcelPercent();
+}
+function deleteDaily(id){if(confirm('Delete this daily record?')){db.logs=db.logs.filter(x=>x.id!==id);saveDB();toast('Record deleted')}}
+function saveCustomer(){
+ const name=document.getElementById('cName').value.trim();if(!name){toast('Customer name is required');return}
+ let lat=document.getElementById('cLat').value.trim(),lng=document.getElementById('cLng').value.trim(),map=document.getElementById('cMap').value.trim();
+ if(lat&&lng&&!map)map=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat+','+lng)}`;
+ const rec={id:editingCustomerId||uid('cus'),name,phone:document.getElementById('cPhone').value.trim(),areaId:document.getElementById('cArea').value,status:document.getElementById('cStatus').value,parcelAddress:document.getElementById('cParcel').value.trim(),homeAddress:document.getElementById('cHome').value.trim(),lat,lng,mapLink:map,notes:document.getElementById('cNotes').value.trim(),createdAt:new Date().toISOString()};
+ const i=db.customers.findIndex(x=>x.id===rec.id);if(i>=0)db.customers[i]=rec;else db.customers.push(rec);
+ closeModal('customerModal');saveDB();toast(editingCustomerId?'Customer updated':'Customer saved');editingCustomerId=null;
+}
+function renderCustomers(){
+ const q=(document.getElementById('customerSearch')?.value||'').toLowerCase().trim(),el=document.getElementById('customerList');
+ let arr=db.customers.filter(c=>[c.name,c.phone,c.parcelAddress,c.homeAddress,db.areas.find(a=>a.id===c.areaId)?.name].join(' ').toLowerCase().includes(q));
+ if(!arr.length){el.innerHTML='<div class="card empty">No customers found.</div>';return}
+ el.innerHTML=arr.map(c=>{
+  const area=db.areas.find(a=>a.id===c.areaId)?.name||'No area';
+  return `<div class="item"><div class="row"><div><h3>${esc(c.name)}</h3><div class="meta">${esc(area)} · ${esc(c.phone||'No phone')}<br>${esc(c.parcelAddress||c.homeAddress||'No address')}</div></div><span class="badge ${c.status==='Active'?'green':c.status==='Delivered'?'blue':c.status==='Inactive'?'red':'orange'}">${esc(c.status)}</span></div><div class="actions" style="margin-top:9px"><button class="btn small primary" onclick="showCustomer('${c.id}')">Open</button>${c.mapLink?`<button class="btn small blue" onclick="navigateCustomer('${c.id}')">🗺️ Navigate</button>`:''}${c.phone?`<button class="btn small whatsapp" onclick="whatsapp('${c.phone}','${c.name.replace(/'/g,"\\'")}')">WhatsApp</button>`:''}</div></div>`
+ }).join('');
+}
+function showCustomer(id){
+ const c=db.customers.find(x=>x.id===id);if(!c)return;
+ const area=db.areas.find(a=>a.id===c.areaId)?.name||'—';
+ document.getElementById('detailTitle').textContent=c.name;
+ document.getElementById('detailBody').innerHTML=`<div class="card"><div class="meta"><b>Area:</b> ${esc(area)}<br><b>Status:</b> ${esc(c.status)}<br><b>Phone:</b> ${esc(c.phone||'—')}<br><b>Parcel Address:</b> ${esc(c.parcelAddress||'—')}<br><b>Home Address:</b> ${esc(c.homeAddress||'—')}<br><b>Coordinates:</b> ${esc(c.lat||'—')}, ${esc(c.lng||'—')}<br><b>Notes:</b> ${esc(c.notes||'—')}</div><div class="actions" style="margin-top:13px">${c.mapLink?`<button class="btn blue" onclick="navigateCustomer('${c.id}')">🗺️ Open Google Maps</button>`:''}${c.phone?`<button class="btn whatsapp" onclick="whatsapp('${c.phone}','${c.name.replace(/'/g,"\\'")}')">WhatsApp</button><button class="btn secondary" onclick="callCustomer('${c.phone}')">📞 Call</button>`:''}<button class="btn secondary" onclick="closeModal('detailModal');openCustomerForm('${c.id}')">Edit</button><button class="btn danger" onclick="deleteCustomer('${c.id}')">Delete</button></div></div>`;
+ document.getElementById('detailModal').classList.add('open');
+}
+function deleteCustomer(id){if(confirm('Delete this customer?')){db.customers=db.customers.filter(x=>x.id!==id);closeModal('detailModal');saveDB();toast('Customer deleted')}}
+function navigateCustomer(id){
+ const c=db.customers.find(x=>x.id===id);if(!c)return;
+ let url=c.mapLink;if(!url&&c.lat&&c.lng)url=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.lat+','+c.lng)}`;
+ if(url)window.open(url,'_blank');else toast('No saved map location');
+}
+function whatsapp(phone,name){
+ let p=String(phone).replace(/\D/g,'');if(p.length===10)p='91'+p;
+ window.open(`https://wa.me/${p}?text=${encodeURIComponent('Hello '+name+', this is your parcel delivery rider.')}`,'_blank');
+}
+function callCustomer(phone){window.location.href='tel:'+phone}
+function detectCustomerLocation(){
+ if(!navigator.geolocation){toast('Location is not supported');return}
+ toast('Detecting location…');
+ navigator.geolocation.getCurrentPosition(pos=>{
+  document.getElementById('cLat').value=pos.coords.latitude.toFixed(7);document.getElementById('cLng').value=pos.coords.longitude.toFixed(7);
+  document.getElementById('cMap').value=`https://www.google.com/maps/search/?api=1&query=${pos.coords.latitude},${pos.coords.longitude}`;
+  toast('Location detected');
+ },()=>toast('Location permission denied or unavailable'),{enableHighAccuracy:true,timeout:12000});
+}
+function saveExpense(){
+ const riderId=document.getElementById('eRider').value,amount=Number(document.getElementById('eAmount').value||0);
+ if(!riderId||amount<=0){toast('Select rider and enter amount');return}
+ db.expenses.push({id:uid('exp'),date:document.getElementById('eDate').value||today(),riderId,type:document.getElementById('eType').value,description:document.getElementById('eDesc').value.trim(),amount});
+ saveDB();toast('Expense saved');document.getElementById('eAmount').value=0;document.getElementById('eDesc').value='';
+}
+function renderExpenses(){
+ const el=document.getElementById('expenseList'),arr=[...db.expenses].sort((a,b)=>b.date.localeCompare(a.date));
+ if(!arr.length){el.innerHTML='<div class="card empty">No expenses yet.</div>';return}
+ el.innerHTML=arr.map(x=>`<div class="item"><div class="row"><div><h3>${esc(x.type)}</h3><div class="meta">${esc(x.date)} · ${esc(db.riders.find(r=>r.id===x.riderId)?.name||'Unknown')}<br>${esc(x.description||'')}</div></div><b class="red">${money(x.amount)}</b></div><div class="actions" style="margin-top:8px"><button class="btn small danger" onclick="deleteExpense('${x.id}')">Delete</button></div></div>`).join('');
+}
+function deleteExpense(id){if(confirm('Delete expense?')){db.expenses=db.expenses.filter(x=>x.id!==id);saveDB();toast('Expense deleted')}}
+function getFilteredLogs(){
+ const m=document.getElementById('dashMonth').value||monthNow(),rid=document.getElementById('dashRider').value,aid=document.getElementById('dashArea').value;
+ return db.logs.filter(x=>x.date.startsWith(m)&&(!rid||x.riderId===rid)&&(!aid||db.riders.find(r=>r.id===x.riderId)?.areaId===aid));
+}
+function renderDashboard(){
+ if(!document.getElementById('dashMonth').value)document.getElementById('dashMonth').value=monthNow();
+ const logs=getFilteredLogs(),rid=document.getElementById('dashRider').value;
+ const total=logs.reduce((s,x)=>s+Number(x.total||0),0),del=logs.reduce((s,x)=>s+Number(x.delivered||0),0),pick=logs.reduce((s,x)=>s+Number(x.pickup||0),0),earn=logs.reduce((s,x)=>s+Number(x.earnings||0),0);
+ const expenses=db.expenses.filter(e=>e.date.startsWith(document.getElementById('dashMonth').value)&&(!rid||e.riderId===rid)&&(!document.getElementById('dashArea').value||db.riders.find(r=>r.id===e.riderId)?.areaId===document.getElementById('dashArea').value));
+ const ex=expenses.reduce((s,x)=>s+Number(x.amount||0),0),pct=total?del/total*100:0,avg=logs.length?logs.reduce((s,x)=>s+(x.total?x.delivered/x.total*100:0),0)/logs.length:0;
+ [['dTotal',total],['dDelivered',del],['dPickup',pick],['dPercent',pct.toFixed(1)+'%'],['dEarnings',money(earn)],['dExpenses',money(ex)],['dProfit',money(earn-ex)],['dAvg',avg.toFixed(1)+'%']].forEach(([i,v])=>document.getElementById(i).textContent=v);
+ document.getElementById('dashTable').innerHTML=logs.sort((a,b)=>b.date.localeCompare(a.date)).map(x=>{
+  const e=db.expenses.filter(z=>z.date===x.date&&z.riderId===x.riderId).reduce((s,z)=>s+Number(z.amount||0),0);
+  return `<tr><td>${esc(x.date)}</td><td>${esc(db.riders.find(r=>r.id===x.riderId)?.name||'')}</td><td>${x.total}</td><td>${x.delivered}</td><td>${x.pickup}</td><td>${x.total?(x.delivered/x.total*100).toFixed(1):0}%</td><td>${money(x.earnings)}</td><td>${money(e)}</td><td>${money(x.earnings-e)}</td></tr>`
+ }).join('')||'<tr><td colspan="9">No records for selected filters.</td></tr>';
+}
+function addRider(){
+ const name=document.getElementById('rName').value.trim();if(!name){toast('Rider name required');return}
+ db.riders.push({id:uid('rider'),name,phone:document.getElementById('rPhone').value.trim(),areaId:document.getElementById('rArea').value,active:true});
+ document.getElementById('rName').value='';document.getElementById('rPhone').value='';saveDB();toast('Rider added');
+}
+function addArea(){
+ const name=document.getElementById('aName').value.trim();if(!name){toast('Area name required');return}
+ db.areas.push({id:uid('area'),name,radius:Number(document.getElementById('aRadius').value||5),active:true});
+ document.getElementById('aName').value='';saveDB();toast('Area added');
+}
+function renderSettings(){
+ document.getElementById('hubName').value=db.hub.name||'';document.getElementById('hubAddress').value=db.hub.address||'';document.getElementById('hubLat').value=db.hub.lat||'';document.getElementById('hubLng').value=db.hub.lng||'';document.getElementById('sheetUrl').value=db.sheetUrl||'';
+ document.getElementById('riderList').innerHTML=db.riders.map(r=>`<div class="item"><div class="row"><div><h3>${esc(r.name)}</h3><div class="meta">${esc(r.phone||'No phone')} · ${esc(db.areas.find(a=>a.id===r.areaId)?.name||'No area')}</div></div><button class="btn small danger" onclick="deleteRider('${r.id}')">Delete</button></div></div>`).join('')||'<div class="card empty">No riders.</div>';
+ document.getElementById('areaList').innerHTML=db.areas.map(a=>`<div class="item"><div class="row"><div><h3>${esc(a.name)}</h3><div class="meta">Radius ${a.radius} km · ${db.customers.filter(c=>c.areaId===a.id).length} customers</div></div><button class="btn small danger" onclick="deleteArea('${a.id}')">Delete</button></div></div>`).join('')||'<div class="card empty">No areas.</div>';
+}
+function deleteRider(id){if(confirm('Delete rider? Existing records will remain.')){db.riders=db.riders.filter(x=>x.id!==id);saveDB()}}
+function deleteArea(id){if(confirm('Delete area? Customers will remain without an area.')){db.areas=db.areas.filter(x=>x.id!==id);db.customers.forEach(c=>{if(c.areaId===id)c.areaId=''});db.riders.forEach(r=>{if(r.areaId===id)r.areaId=''});saveDB()}}
+function saveHub(){db.hub={name:document.getElementById('hubName').value.trim(),address:document.getElementById('hubAddress').value.trim(),lat:document.getElementById('hubLat').value,lng:document.getElementById('hubLng').value};saveDB();toast('Hub saved')}
+function detectHub(){
+ if(!navigator.geolocation){toast('Location unsupported');return}
+ navigator.geolocation.getCurrentPosition(p=>{document.getElementById('hubLat').value=p.coords.latitude;document.getElementById('hubLng').value=p.coords.longitude;toast('Hub location detected')},()=>toast('Location unavailable'),{enableHighAccuracy:true,timeout:12000});
+}
+function haversine(lat1,lon1,lat2,lon2){
+ const R=6371,toRad=x=>x*Math.PI/180,a=.5-Math.cos(toRad(lat2-lat1))/2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*((1-Math.cos(toRad(lon2-lon1)))/2);
+ return 2*R*Math.asin(Math.sqrt(a));
+}
+function renderMapCustomers(){
+ const radiusSel=document.getElementById('mapRadius');if(!radiusSel)return;
+ document.getElementById('customRadiusWrap').style.display=radiusSel.value==='custom'?'block':'none';
+ const areaId=document.getElementById('mapArea').value,r=radiusSel.value==='custom'?Number(document.getElementById('customRadius').value||0):Number(radiusSel.value||0);
+ const hub=db.hub;
+ document.getElementById('hubCard').innerHTML=`<div class="card"><div class="row"><div><b>${esc(hub.name||'Main Hub')}</b><div class="meta">${esc(hub.address||'No address')}<br>${hub.lat&&hub.lng?`GPS: ${hub.lat}, ${hub.lng}`:'No GPS saved'}</div></div>${hub.lat&&hub.lng?`<button class="btn small blue" onclick="window.open('https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hub.lat+','+hub.lng)}','_blank')">Open Map</button>`:''}</div></div>`;
+ let arr=db.customers.filter(c=>!areaId||c.areaId===areaId);
+ if(r>0&&hub.lat&&hub.lng)arr=arr.filter(c=>c.lat&&c.lng&&haversine(Number(hub.lat),Number(hub.lng),Number(c.lat),Number(c.lng))<=r);
+ const el=document.getElementById('mapCustomerList');
+ if(!arr.length){el.innerHTML='<div class="card empty">No customers match this filter.</div>';return}
+ el.innerHTML=arr.map(c=>{const d=hub.lat&&hub.lng&&c.lat&&c.lng?haversine(Number(hub.lat),Number(hub.lng),Number(c.lat),Number(c.lng)).toFixed(2):null;return `<div class="item"><div class="row"><div><h3>${esc(c.name)}</h3><div class="meta">${esc(db.areas.find(a=>a.id===c.areaId)?.name||'No area')} · ${d?d+' km from hub':'Distance unavailable'}</div></div><span class="badge ${c.lat&&c.lng?'green':'orange'}">${c.lat&&c.lng?'GPS saved':'No GPS'}</span></div><div class="actions" style="margin-top:8px"><button class="btn small primary" onclick="showCustomer('${c.id}')">Open</button>${c.mapLink?`<button class="btn small blue" onclick="navigateCustomer('${c.id}')">Navigate</button>`:''}</div></div>`}).join('');
+}
+function saveSheetUrl(){db.sheetUrl=document.getElementById('sheetUrl').value.trim();saveDB();toast('Sheet URL saved')}
+async function syncSheets(){
+ if(!db.sheetUrl){toast('Add Google Apps Script URL first');return}
+ const payload={type:'parcelpro_sync',sentAt:new Date().toISOString(),logs:db.logs,expenses:db.expenses,riders:db.riders,customers:db.customers,areas:db.areas};
+ try{await fetch(db.sheetUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)});toast('Sync request sent')}catch(e){toast('Sync failed: check Apps Script URL')}
+}
+function exportCSV(){
+ let rows=[['Date','Rider','Total Parcel','Delivered','Pickup','Delivery %','Fuel/Expenses','Daily Earnings','Net Profit']];
+ db.logs.forEach(x=>{const ex=db.expenses.filter(e=>e.date===x.date&&e.riderId===x.riderId).reduce((s,e)=>s+Number(e.amount||0),0);rows.push([x.date,db.riders.find(r=>r.id===x.riderId)?.name||'',x.total,x.delivered,x.pickup,(x.total?x.delivered/x.total*100:0).toFixed(1)+'%',ex,x.earnings,x.earnings-ex])});
+ const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='parcelpro_daily_records.csv';a.click();URL.revokeObjectURL(a.href);
+}
+function clearAll(){
+ if(!confirm('Clear ALL riders, customers, areas, logs and expenses? This cannot be undone.'))return;
+ localStorage.removeItem(KEY);db=loadDB();refreshAll();toast('All data cleared');
+}
+function loadDemo(){
+ if(db.riders.length||db.customers.length||db.logs.length){if(!confirm('Demo data will be added to existing data. Continue?'))return}
+ const area1={id:uid('area'),name:'Area A',radius:5,active:true},area2={id:uid('area'),name:'Area B',radius:5,active:true};
+ db.areas.push(area1,area2);
+ const r={id:uid('rider'),name:'Demo Rider',phone:'9876543210',areaId:area1.id,active:true};db.riders.push(r);
+ db.hub={name:'Main Hub',address:'Delivery Hub',lat:'29.2100',lng:'78.9610'};
+ db.customers.push({id:uid('cus'),name:'Rahul Kumar',phone:'9876543210',areaId:area1.id,status:'Active',parcelAddress:'Market Road',homeAddress:'Main Road',lat:'29.2150',lng:'78.9650',mapLink:'https://www.google.com/maps/search/?api=1&query=29.2150,78.9650',notes:'Demo customer',createdAt:new Date().toISOString()});
+ db.customers.push({id:uid('cus'),name:'Priya Sharma',phone:'9876501234',areaId:area2.id,status:'Pending',parcelAddress:'Station Road',homeAddress:'Station Road',lat:'29.2050',lng:'78.9500',mapLink:'https://www.google.com/maps/search/?api=1&query=29.2050,78.9500',notes:'',createdAt:new Date().toISOString()});
+ db.logs.push({id:uid('log'),date:today(),riderId:r.id,total:20,delivered:16,pickup:4,earnings:800,shiftStart:'',shiftEnd:''});
+ db.expenses.push({id:uid('exp'),date:today(),riderId:r.id,type:'Fuel',description:'Demo fuel',amount:200});
+ saveDB();toast('Demo data loaded');
+}
+document.getElementById('pDate').value=today();document.getElementById('eDate').value=today();document.getElementById('dashMonth').value=monthNow();
+refreshAll();
+</script>
+
+<div id="prodAdminTools" class="admin-panel" style="margin:15px">
+ <h3>🔐 Production Controls</h3>
+ <div style="font-size:12px;color:#667085;margin-bottom:10px">Admin tools for the AppGeyser version.</div>
+ <div class="actions">
+  <button class="btn primary" onclick="syncToGoogleSheets()">☁️ Sync Google Sheets</button>
+  <button class="btn secondary" onclick="exportOperationalCSV()">⬇️ Export CSV</button>
+  <button class="btn danger" onclick="prodLogout()">Logout</button>
+ </div>
+</div>
+
+<script id="production-js">
+/* ParcelPro Pro production layer */
+const PROD_KEY='parcelpro_pro_auth_v1';
+let prodAuth=JSON.parse(localStorage.getItem(PROD_KEY)||'null');
+
+function prodUsers(){
+  const raw=localStorage.getItem('parcelpro_v1');
+  if(raw){
+    const d=JSON.parse(raw);
+    if(d.users?.length) return d.users;
+    if(d.riders?.length) return [{id:'admin',username:'admin',password:'admin123',name:'Administrator',role:'admin'},...d.riders.map(r=>({id:r.id,username:r.phone||r.name.toLowerCase().replace(/\s+/g,''),password:'1234',name:r.name,role:'rider',riderId:r.id}))];
+  }
+  return [{id:'admin',username:'admin',password:'admin123',name:'Administrator',role:'admin'}];
+}
+function prodLogin(){
+  const u=document.getElementById('prodUser').value.trim(),p=document.getElementById('prodPass').value;
+  const x=prodUsers().find(z=>z.username===u&&z.password===p);
+  if(!x){alert('Invalid username or password');return}
+  prodAuth=x;localStorage.setItem(PROD_KEY,JSON.stringify(x));prodStart();
+}
+function prodLogout(){localStorage.removeItem(PROD_KEY);location.reload()}
+function prodStart(){
+  document.getElementById('prodLogin').classList.add('prod-hidden');
+  const old=document.querySelector('header .sub');
+  if(old)old.innerHTML=(prodAuth.name||prodAuth.username)+' · '+String(prodAuth.role||'rider').toUpperCase();
+  if(prodAuth.role!=='admin'){
+    const s=document.getElementById('settings');
+    if(s)s.innerHTML='<div class="page-title">Settings</div><div class="card">Admin access required for business settings.</div>';
+  }
+}
+function openGoogleDirections(lat,lng){
+  if(!lat||!lng){alert('Customer GPS is not available');return}
+  location.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(lat+','+lng);
+}
+function openWhatsApp(phone,name){
+  let p=String(phone||'').replace(/\D/g,'');if(p.length===10)p='91'+p;
+  if(!p){alert('Phone number is not saved');return}
+  location.href='https://wa.me/'+p+'?text='+encodeURIComponent('Hello '+(name||'')+', parcel delivery update.');
+}
+function exportOperationalCSV(){
+  const d=JSON.parse(localStorage.getItem('parcelpro_v1')||'{}');
+  const rows=[['Type','Date','Rider','Total','Delivered','Pickup','Earnings','Expense','Profit']];
+  (d.logs||[]).forEach(x=>{
+    const rider=(d.riders||[]).find(r=>r.id===x.riderId)?.name||'';
+    const ex=(d.expenses||[]).filter(e=>e.date===x.date&&e.riderId===x.riderId).reduce((s,e)=>s+Number(e.amount||0),0);
+    rows.push(['Daily',x.date,rider,x.total,x.delivered,x.pickup,x.earnings,ex,Number(x.earnings||0)-ex]);
+  });
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='parcelpro_operational_report.csv';a.click();
+}
+async function syncToGoogleSheets(){
+  const d=JSON.parse(localStorage.getItem('parcelpro_v1')||'{}');
+  const url=prompt('Paste deployed Google Apps Script Web App URL');
+  if(!url)return;
+  try{
+    await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'sync',data:d,sentAt:new Date().toISOString()})});
+    alert('Sync request sent to Google Sheets');
+  }catch(e){alert('Sync failed. Check the Apps Script URL and deployment permissions.')}
+}
+window.addEventListener('load',()=>{
+  if(prodAuth)prodStart();
+  else document.getElementById('prodLogin').classList.remove('prod-hidden');
+});
+</script>
+</body>
+</html>
